@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نبراس | واجهة واضحة. نظام أهدأ</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF6EE',
+                        carbon: '#0B0B0C',
+                        crimson: '#7A1414',
+                        ember: '#B82B1D',
+                        terracotta: '#D47159',
+                        line: '#E6DFD3',
+                        inkMuted: '#5C554C'
+                    },
+                    fontFamily: {
+                        calligraphy: ['"Aref Ruqaa"', 'serif'],
+                        sans: ['"IBM Plex Sans Arabic"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- STRICTLY TWO GOOGLE FONTS ONLY: Aref Ruqaa + IBM Plex Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons (minimal stroke icons only) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #FAF6EE;
+            color: #0B0B0C;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Minimal Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FAF6EE; }
+        ::-webkit-scrollbar-thumb { background: #D8CFC0; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7A1414; }
+
+        /* Scroll Progress Hairline */
+        .scroll-hairline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            z-index: 60;
+            background: transparent;
+            pointer-events: none;
+        }
+        .scroll-hairline-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7A1414, #B82B1D, #D47159);
+            transition: width 120ms linear;
+        }
+
+        /* Sticky Header Glass */
+        .nav-glass {
+            background: rgba(250, 246, 238, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid #E6DFD3;
+        }
+
+        /* ReactBits-inspired Ambient Spotlight Cards */
+        .spotlight-surface {
+            position: relative;
+            overflow: hidden;
+            --mx: 50%;
+            --my: 50%;
+        }
+        .spotlight-surface::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            background: radial-gradient(
+                520px circle at var(--mx) var(--my),
+                rgba(212, 113, 89, 0.14),
+                rgba(184, 43, 29, 0.06) 38%,
+                transparent 70%
+            );
+        }
+        .spotlight-surface:hover::before {
+            opacity: 1;
+        }
+
+        /* Interactive Glare Tilt for QR & Showcase Cards */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+            will-change: transform;
+        }
+        .tilt-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            background: radial-gradient(
+                360px circle at var(--gx, 50%) var(--gy, 50%),
+                rgba(255, 255, 255, 0.24),
+                transparent 65%
+            );
+        }
+        .tilt-card:hover .tilt-glare {
+            opacity: 1;
+        }
+
+        /* ReactBits Shiny Text Sweep on "نبراس" */
+        .shiny-wordmark {
+            font-family: 'Aref Ruqaa', serif;
+            background: linear-gradient(
+                110deg,
+                #7A1414 25%,
+                #B82B1D 45%,
+                #E08E79 50%,
+                #B82B1D 55%,
+                #7A1414 75%
+            );
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shinySweep 5.5s ease-in-out infinite;
+            line-height: 1.5;
+            padding-top: 0.25em;
+            padding-bottom: 0.2em;
+            overflow: visible;
+            display: inline-block;
+            user-select: none;
+        }
+
+        @keyframes shinySweep {
+            0%, 15% { background-position: 200% 0; }
+            65%, 100% { background-position: -20% 0; }
+        }
+
+        /* ReactBits Blur-to-Sharp & Staggered Fade-Up */
+        .blur-reveal {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(14px);
+            animation: blurToSharp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes blurToSharp {
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateY(0);
+            }
+        }
+
+        .fade-up-stagger {
+            opacity: 0;
+            transform: translateY(16px);
+            animation: fadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll-triggered Reveal */
+        .reveal {
+            opacity: 0;
+            filter: blur(6px);
+            transform: translateY(18px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* Calm Section-Tracker Rail (Desktop) */
+        .tracker-dot {
+            transition: all 0.28s ease;
+        }
+        .tracker-dot.is-active {
+            background-color: #7A1414;
+            transform: scale(1.35);
+            box-shadow: 0 0 0 4px rgba(122, 20, 20, 0.14);
+        }
+
+        /* Drawer Transition */
+        .drawer-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .drawer-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .drawer-panel {
+            transform: translateX(-100%);
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .drawer-backdrop.is-open .drawer-panel {
+            transform: translateX(0);
+        }
+
+        /* Active Service Chip */
+        .chip-active {
+            background-color: #7A1414;
+            color: #FAF6EE;
+            border-color: #7A1414;
+        }
+
+        /* Slide-over استفسار Drawer */
+        .drawer-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .drawer-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .drawer-panel {
+            transform: translateX(-100%);
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .drawer-backdrop.is-open .drawer-panel {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="selection:bg-crimson selection:text-ivory">
+
+    <!-- ===================================================================== -->
+    <!-- 1. Minimal Single-Line Sticky Navbar                                  -->
+    <!-- ===================================================================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 nav-glass">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Wordmark (Right in RTL) -->
+            <a href="#hero" class="font-calligraphy text-3xl sm:text-4xl font-bold text-carbon hover:text-crimson transition-colors leading-none overflow-visible">
+                نبراس
+            </a>
+            <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full border border-line bg-white/70 text-[11px] font-medium text-crimson">
+                موجّه لسوريا
+            </span>
+
+            <!-- 3 Clean Anchor Links -->
+            <nav class="hidden md:flex items-center gap-10 text-sm font-medium text-inkMuted">
+                <a href="#services" class="hover:text-carbon transition-colors">الخدمات</a>
+                <a href="#showcase" class="hover:text-carbon transition-colors">النماذج</a>
+                <a href="#pricing" class="hover:text-carbon transition-colors">الباقات</a>
+            </nav>
+
+            <!-- Single Action Button -->
+            <button type="button" onclick="openInquiryDrawer()" class="px-5 py-2.5 rounded-full bg-carbon hover:bg-crimson text-ivory text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                استفسار
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. Hero Section                                                       -->
+    <!-- ===================================================================== -->
+    <section id="hero" class="spotlight-surface pt-36 pb-20 sm:pt-44 sm:pb-24 px-6">
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <div class="blur-reveal mb-4">
+                <h1 class="shiny-wordmark text-6xl sm:text-8xl font-bold">نبراس</h1>
+            </div>
+            <p class="fade-up-stagger text-xl sm:text-2xl font-medium text-carbon mb-4" style="animation-delay: 220ms;">
+                واجهة واضحة. نظام أهدأ — مصمم للسوق السوري
+            </p>
+            <p class="fade-up-stagger text-sm sm:text-base text-inkMuted font-light max-w-2xl mx-auto leading-relaxed mb-10" style="animation-delay: 380ms;">
+                نُحوّل رسائل العملاء العشوائية إلى حجز مرتب، رمز QR ثابت مجاني، وتنظيم عملي لواتساب وخرائط جوجل لجميع المحافظات.
+            </p>
+
+            <!-- Two Simple Buttons -->
+            <div class="fade-up-stagger flex flex-col sm:flex-row items-center justify-center gap-4" style="animation-delay: 540ms;">
+                <button type="button" onclick="openInquiryDrawer()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-crimson hover:bg-ember text-ivory text-sm font-medium transition-colors cursor-pointer">
+                    استفسار وتقدير النطاق
+                </button>
+                <a href="#showcase" class="w-full sm:w-auto px-8 py-3.5 rounded-full border border-line hover:border-carbon text-carbon text-sm font-medium transition-colors bg-transparent">
+                    شاهد النماذج
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-6"><div class="h-px bg-line w-full"></div></div>
+
+    <!-- ===================================================================== -->
+    <!-- Free Preview Before Buying Banner                                     -->
+    <!-- ===================================================================== -->
+    <section class="py-12 px-6">
+        <div class="reveal spotlight-surface max-w-5xl mx-auto rounded-2xl border border-crimson/35 bg-white/75 p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-xl">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-crimson mb-2">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>معاينة أولية قبل الشراء</span>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-semibold text-carbon leading-snug mb-1.5">
+                    أرسل لنا اسم مشروعك وشاهد موقعك مجاناً قبل الدفع
+                </h2>
+                <p class="text-xs sm:text-sm text-inkMuted font-light">
+                    جرّب اسمك فوراً في النموذج بالأسفل أو أرسله لنا على واتساب لنجهّز لك تصوراً مبدئياً بدون أي التزام.
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
+                <input
+                    type="text"
+                    id="freePreviewInput"
+                    placeholder="اكتب اسم مشروعك هنا..."
+                    oninput="applyLiveBrandPreview(this.value)"
+                    class="px-4 py-3 rounded-full bg-ivory border border-line focus:border-crimson focus:outline-none text-sm text-carbon min-w-[210px]"
+                >
+                <button
+                    type="button"
+                    onclick="requestFreeSitePreview()"
+                    class="px-6 py-3 rounded-full bg-crimson hover:bg-ember text-ivory text-xs sm:text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                >
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    <span>شاهد موقعك مجاناً</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-6"><div class="h-px bg-line w-full"></div></div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. Transparent Pricing Section (3 Clean Columns with Indicative Ranges)-->
+    <!-- ===================================================================== -->
+    <section id="pricing" class="py-24 sm:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="reveal text-center max-w-xl mx-auto mb-16">
+                <p class="text-xs font-medium text-crimson mb-3">نطاق استرشادي</p>
+                <h2 class="text-3xl sm:text-4xl font-semibold text-carbon mb-3">
+                    الباقات والنطاقات السعرية
+                </h2>
+                <p class="text-sm text-inkMuted font-light">
+                    نطاق استرشادي لمرة واحدة — السعر النهائي يُحدَّد بعد مراجعة التفاصيل وحجم العمل.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+                <!-- Plan 1 -->
+                <div class="reveal rounded-2xl border border-line bg-white/50 p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-carbon mb-2">الواجهة</h3>
+                        <div class="flex items-baseline gap-1.5 mb-2">
+                            <span class="text-3xl font-bold text-carbon">35 – 60$</span>
+                            <span class="text-xs text-inkMuted">/ لمرة واحدة</span>
+                        </div>
+                        <p class="text-xs text-inkMuted mb-6 pb-6 border-b border-line">نطاق استرشادي • يُؤكَّد بعد المعاينة</p>
+                        <ul class="space-y-3.5 text-sm text-inkMuted font-light mb-10">
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>صفحة عرض وخدمات متجاوبة مع الجوال</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>زر حجز مباشر عبر واتساب</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>رمز QR ثابت مجاني جاهز للطباعة</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button onclick="openInquiryDrawer('الواجهة')" class="w-full py-3 rounded-full border border-carbon/20 hover:border-crimson hover:text-crimson text-carbon text-sm font-medium transition-colors cursor-pointer">
+                        استفسر عن باقة الواجهة
+                    </button>
+                </div>
+
+                <!-- Plan 2 (Featured) -->
+                <div class="reveal rounded-2xl border border-crimson bg-carbon text-ivory p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold text-ivory">نبراس الكامل</h3>
+                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-crimson text-ivory">موصى بها</span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5 mb-2">
+                            <span class="text-3xl font-bold text-ivory">75 – 120$</span>
+                            <span class="text-xs text-ivory/60">/ لمرة واحدة</span>
+                        </div>
+                        <p class="text-xs text-ivory/60 mb-6 pb-6 border-b border-ivory/15">نطاق استرشادي • يُؤكَّد بعد المعاينة</p>
+                        <ul class="space-y-3.5 text-sm text-ivory/80 font-light mb-10">
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimsonHover shrink-0"></i>
+                                <span>كل ما في باقة الواجهة</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimsonHover shrink-0"></i>
+                                <span>تنظيم واتساب الأعمال وكتالوج الخدمات</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimsonHover shrink-0"></i>
+                                <span>تهيئة وتوثيق موقعك على خرائط جوجل</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimsonHover shrink-0"></i>
+                                <span>تنسيق بطاقة QR جاهزة للطباعة</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button onclick="openInquiryDrawer('نبراس الكامل')" class="w-full py-3 rounded-full bg-crimson hover:bg-crimsonHover text-ivory text-sm font-medium transition-colors cursor-pointer">
+                        استفسر عن نبراس الكامل
+                    </button>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="reveal rounded-2xl border border-line bg-white/50 p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-carbon mb-2">النظام</h3>
+                        <div class="flex items-baseline gap-1.5 mb-2">
+                            <span class="text-3xl font-bold text-carbon">140 – 220$+</span>
+                            <span class="text-xs text-inkMuted">/ لمرة واحدة</span>
+                        </div>
+                        <p class="text-xs text-inkMuted mb-6 pb-6 border-b border-line">نطاق استرشادي • يُؤكَّد بعد المعاينة</p>
+                        <ul class="space-y-3.5 text-sm text-inkMuted font-light mb-10">
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>كل ما في باقة نبراس الكامل</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>لوحة متابعة للمواعيد اليومية والموظفين</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>سجل مبسط للمبيعات والمصاريف اليومية</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>تخصيص كامل حسب طبيعة مشروعك</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button onclick="openInquiryDrawer('النظام')" class="w-full py-3 rounded-full border border-carbon/20 hover:border-crimson hover:text-crimson text-carbon text-sm font-medium transition-colors cursor-pointer">
+                        استفسر عن باقة النظام
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thin Architectural Divider -->
+    <div class="max-w-6xl mx-auto px-6"><div class="h-px bg-line w-full"></div></div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. Simple, Elegant WhatsApp Inquiry Section                           -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="py-24 sm:py-32 px-6">
+        <div class="reveal max-w-2xl mx-auto text-center">
+            <p class="text-xs font-medium text-crimson mb-3">تواصل مباشر</p>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-carbon mb-4">
+                ابدأ محادثة قصيرة على واتساب
+            </h2>
+            <p class="text-sm text-inkMuted font-light mb-10">
+                اختر الباقة، اكتب اسم مشروعك، أو افتح نافذة الاستفسار لتحديد النطاق بدقة.
+            </p>
+
+            <!-- Service Chips -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8" id="serviceChips">
+                <button type="button" onclick="pickChip(this, 'الواجهة')" class="chip px-4 py-2 rounded-full border border-line text-xs sm:text-sm font-medium text-inkMuted hover:border-crimson hover:text-crimson transition-colors cursor-pointer">
+                    الواجهة (35 – 60$)
+                </button>
+                <button type="button" onclick="pickChip(this, 'نبراس الكامل')" class="chip chip-active px-4 py-2 rounded-full border border-line text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                    نبراس الكامل (75 – 120$)
+                </button>
+                <button type="button" onclick="pickChip(this, 'النظام')" class="chip px-4 py-2 rounded-full border border-line text-xs sm:text-sm font-medium text-inkMuted hover:border-crimson hover:text-crimson transition-colors cursor-pointer">
+                    النظام (140 – 220$+)
+                </button>
+            </div>
+
+            <!-- Business Name + Buttons -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl mx-auto">
+                <input
+                    type="text"
+                    id="businessName"
+                    placeholder="اكتب اسم مشروعك..."
+                    class="flex-1 px-5 py-3.5 rounded-full bg-white border border-line focus:border-crimson focus:outline-none text-sm text-carbon placeholder:text-inkMuted/60"
+                >
+                <button
+                    type="button"
+                    onclick="openInquiryDrawer()"
+                    class="px-5 py-3.5 rounded-full border border-line hover:border-crimson text-carbon hover:text-crimson text-sm font-medium transition-colors shrink-0 cursor-pointer"
+                >
+                    تخصيص استفسار
+                </button>
+                <button
+                    type="button"
+                    onclick="openWhatsApp()"
+                    class="px-7 py-3.5 rounded-full bg-crimson hover:bg-crimsonHover text-ivory text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                >
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>تواصل عبر واتساب</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- Slide-Over استفسار Drawer (Dynamic Range Calculator + WhatsApp)      -->
+    <!-- ===================================================================== -->
+    <div id="inquiryDrawer" class="drawer-backdrop fixed inset-0 z-50 bg-carbon/55 backdrop-blur-xs flex justify-start" onclick="handleBackdropClick(event)">
+        <aside class="drawer-panel w-full max-w-lg bg-ivory text-carbon h-full overflow-y-auto p-6 sm:p-8 border-l border-line flex flex-col justify-between" aria-label="نافذة استفسار">
+            <div>
+                <div class="flex items-center justify-between pb-5 mb-6 border-b border-line">
+                    <div>
+                        <span class="text-xs font-medium text-crimson block mb-1">تقدير أولي مريح</span>
+                        <h3 class="text-2xl font-semibold text-carbon">استفسار عن مشروع</h3>
+                    </div>
+                    <button type="button" onclick="closeInquiryDrawer()" class="w-10 h-10 rounded-full border border-line hover:border-crimson flex items-center justify-center text-carbon cursor-pointer" aria-label="إغلاق">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- 1. Business Type -->
+                <div class="mb-6">
+                    <label class="block text-xs font-medium text-inkMuted mb-2.5">نوع النشاط</label>
+                    <div class="grid grid-cols-2 gap-2.5" id="drawerBusinessType">
+                        <button type="button" data-value="صالون / عناية" onclick="setDrawerBusinessType(this)" class="drawer-type-btn px-3.5 py-2.5 rounded-xl border border-crimson bg-crimson text-ivory text-xs font-medium text-right cursor-pointer">صالون / عناية</button>
+                        <button type="button" data-value="مقهى / مطعم" onclick="setDrawerBusinessType(this)" class="drawer-type-btn px-3.5 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium text-right cursor-pointer">مقهى / مطعم</button>
+                        <button type="button" data-value="عيادة / مركز" onclick="setDrawerBusinessType(this)" class="drawer-type-btn px-3.5 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium text-right cursor-pointer">عيادة / مركز</button>
+                        <button type="button" data-value="متجر / نشاط آخر" onclick="setDrawerBusinessType(this)" class="drawer-type-btn px-3.5 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium text-right cursor-pointer">متجر / نشاط آخر</button>
+                    </div>
+                </div>
+
+                <!-- 2. Scale / Branches -->
+                <div class="mb-6">
+                    <label class="block text-xs font-medium text-inkMuted mb-2.5">حجم الفريق أو الفروع</label>
+                    <div class="grid grid-cols-3 gap-2" id="drawerScale">
+                        <button type="button" data-add="0" data-label="فرع واحد / فريق صغير" onclick="setDrawerScale(this)" class="drawer-scale-btn px-3 py-2.5 rounded-xl border border-crimson bg-carbon text-ivory text-xs font-medium cursor-pointer">فرع واحد</button>
+                        <button type="button" data-add="60" data-label="2–3 فروع أو فريق متوسط" onclick="setDrawerScale(this)" class="drawer-scale-btn px-3 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium cursor-pointer">2–3 فروع</button>
+                        <button type="button" data-add="140" data-label="عدة فروع / إدارة موسعة" onclick="setDrawerScale(this)" class="drawer-scale-btn px-3 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium cursor-pointer">عدة فروع</button>
+                    </div>
+                </div>
+
+                <!-- 3. Features -->
+                <div class="mb-6">
+                    <label class="block text-xs font-medium text-inkMuted mb-2.5">المزايا المطلوبة</label>
+                    <div class="space-y-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-white/60 cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="featPage" checked onchange="recalculateInquiryRange()" class="accent-crimson w-4 h-4">
+                                <span>واجهة عرض وحجز + QR ثابت مجاني</span>
+                            </span>
+                            <span class="text-inkMuted">أساسي</span>
+                        </label>
+                        <label class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-white/60 cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="featWhatsappMaps" checked onchange="recalculateInquiryRange()" class="accent-crimson w-4 h-4">
+                                <span>تنظيم واتساب الأعمال وخرائط جوجل</span>
+                            </span>
+                            <span class="text-crimson font-medium">+نطاق</span>
+                        </label>
+                        <label class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-white/60 cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" id="featDashboard" onchange="recalculateInquiryRange()" class="accent-crimson w-4 h-4">
+                                <span>لوحة متابعة للمواعيد والمصاريف اليومية</span>
+                            </span>
+                            <span class="text-crimson font-medium">+نطاق</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dynamic Range Summary -->
+                <div class="mb-6 rounded-2xl border border-crimson/35 bg-white/80 p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-inkMuted block">الباقة والنطاق الاسترشادي</span>
+                        <span id="drawerTierLabel" class="text-sm font-semibold text-carbon">نبراس الكامل</span>
+                    </div>
+                    <span id="drawerRangeValue" class="text-lg font-bold text-crimson" dir="ltr">75 – 120$</span>
+                </div>
+
+                <!-- Optional Client Name & Notes -->
+                <div class="space-y-3 mb-6">
+                    <input type="text" id="drawerProjectName" placeholder="اسم المشروع (اختياري)" class="w-full px-4 py-3 rounded-xl bg-white border border-line focus:border-crimson focus:outline-none text-sm text-carbon">
+                    <textarea id="drawerNotes" rows="2" placeholder="ملاحظات إضافية عن الحجز أو الإدارة..." class="w-full px-4 py-3 rounded-xl bg-white border border-line focus:border-crimson focus:outline-none text-sm text-carbon resize-none"></textarea>
+                </div>
+            </div>
+
+            <button type="button" onclick="sendDrawerToWhatsApp()" class="w-full py-3.5 rounded-full bg-crimson hover:bg-ember text-ivory text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>إرسال الاستفسار عبر واتساب</span>
+            </button>
+        </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 7. Clean Dark Footer (Deep Carbon Black #0B0B0C)                      -->
+    <!-- ===================================================================== -->
+    <section id="services" class="spotlight-surface py-24 sm:py-32 px-6">
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="reveal max-w-xl mb-16">
+                <p class="text-xs font-medium text-crimson mb-3">ماذا ننجز</p>
+                <h2 class="text-3xl sm:text-4xl font-semibold text-carbon leading-snug">
+                    ثلاث ركائز عملية تُنهي فوضى الرسائل اليومية
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="reveal spotlight-surface rounded-2xl border border-line bg-white/60 p-8 sm:p-10 hover:border-terracotta/70 transition-colors">
+                    <span class="text-xs font-medium text-crimson block mb-6">01</span>
+                    <h3 class="text-xl font-semibold text-carbon mb-4 leading-snug">
+                        واجهات الحجز وقوائم QR
+                    </h3>
+                    <p class="text-sm text-inkMuted leading-relaxed font-light">
+                        صفحة عرض سريعة ومرتبة للأسعار والخدمات مع رمز QR ثابت ودائم مجاناً مدى الحياة — جاهز للطباعة على مكتب الاستقبال أو الطاولات.
+                    </p>
+                </div>
+
+                <div class="reveal spotlight-surface rounded-2xl border border-line bg-white/60 p-8 sm:p-10 hover:border-terracotta/70 transition-colors">
+                    <span class="text-xs font-medium text-crimson block mb-6">02</span>
+                    <h3 class="text-xl font-semibold text-carbon mb-4 leading-snug">
+                        تنظيم واتساب الأعمال وخرائط جوجل
+                    </h3>
+                    <p class="text-sm text-inkMuted leading-relaxed font-light">
+                        إعداد كتالوج الخدمات، رسائل الترحيب والردود التلقائية على واتساب، وتوثيق موقعك على خرائط جوجل ليصل إليك الزبون بسهولة.
+                    </p>
+                </div>
+
+                <div class="reveal spotlight-surface rounded-2xl border border-line bg-white/60 p-8 sm:p-10 hover:border-terracotta/70 transition-colors">
+                    <span class="text-xs font-medium text-crimson block mb-6">03</span>
+                    <h3 class="text-xl font-semibold text-carbon mb-4 leading-snug">
+                        أنظمة إدارة ومتابعة مبسطة
+                    </h3>
+                    <p class="text-sm text-inkMuted leading-relaxed font-light">
+                        بديل عملي للدفتر الورقي لمتابعة المواعيد اليومية، المصاريف، والمبيعات عبر واجهة عربية واضحة بدون أي تعقيد تقني.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-6"><div class="h-px bg-line w-full"></div></div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. Interactive Showcase (Glare Tilt + Generic Templates)              -->
+    <!-- ===================================================================== -->
+    <section id="showcase" class="spotlight-surface py-24 sm:py-32 px-6">
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+                <div>
+                    <p class="text-xs font-medium text-crimson mb-3">نماذج توضيحية</p>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-carbon">
+                        كيف يبدو عملك بعد الترتيب
+                    </h2>
+                </div>
+
+                <div class="inline-flex p-1 rounded-full border border-line bg-white/70 self-start md:self-auto">
+                    <button type="button" onclick="setTemplate('salon')" id="btn-salon" class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors bg-carbon text-ivory cursor-pointer">
+                        صالون حلاقة
+                    </button>
+                    <button type="button" onclick="setTemplate('cafe')" id="btn-cafe" class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors text-inkMuted hover:text-carbon cursor-pointer">
+                        مقهى مختص
+                    </button>
+                    <button type="button" onclick="setTemplate('clinic')" id="btn-clinic" class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors text-inkMuted hover:text-carbon cursor-pointer">
+                        عيادة طبية
+                    </button>
+                </div>
+            </div>
+
+            <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Digital Storefront Preview with Glare Tilt -->
+                <div class="tilt-card lg:col-span-7 rounded-2xl border border-line bg-carbon text-ivory p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+                    <div class="tilt-glare" aria-hidden="true"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between pb-6 mb-6 border-b border-ivory/10">
+                            <div>
+                                <span class="text-xs text-crimson bg-ivory/95 px-2.5 py-0.5 rounded-full font-medium inline-block mb-2">نموذج واجهة</span>
+                                <h3 id="tpl-title" class="text-2xl font-semibold text-ivory">صالون حلاقة</h3>
+                            </div>
+                            <span id="tpl-hours" class="text-xs text-ivory/60">10:00 ص — 9:00 م</span>
+                        </div>
+
+                        <p id="tpl-desc" class="text-sm text-ivory/70 font-light leading-relaxed mb-8">
+                            واجهة بسيطة تعرض الخدمات والأسعار بوضوح، مع زر حجز يرسل تفاصيل الموعد مباشرة إلى واتساب.
+                        </p>
+
+                        <div id="tpl-items" class="space-y-3"></div>
+                    </div>
+
+                    <div class="relative z-10 pt-8 mt-8 border-t border-ivory/10 flex items-center justify-between text-xs text-ivory/50">
+                        <span id="tpl-cta-text">احجز موعدك عبر واتساب</span>
+                        <span class="text-terracotta font-medium">مرّر للمعاينة</span>
+                    </div>
+                </div>
+
+                <!-- Printable Static QR Card Preview with Glare Tilt -->
+                <div class="tilt-card lg:col-span-5 rounded-2xl border-2 border-crimson bg-ivory p-8 sm:p-10 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div class="tilt-glare" aria-hidden="true"></div>
+                    <div class="relative z-10 flex flex-col items-center">
+                        <p id="qr-category" class="text-xs font-medium text-crimson mb-2">صالون حلاقة</p>
+                        <div id="qr-brand-name" class="font-calligraphy text-3xl text-carbon mb-7">نبراس</div>
+
+                        <div class="w-44 h-44 bg-white p-3 rounded-xl border border-line mb-7">
+                            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="رمز QR">
+                                <rect x="8" y="8" width="28" height="28" rx="3" fill="none" stroke="#0B0B0C" stroke-width="6"/>
+                                <rect x="16" y="16" width="12" height="12" rx="1.5" fill="#7A1414"/>
+                                <rect x="84" y="8" width="28" height="28" rx="3" fill="none" stroke="#0B0B0C" stroke-width="6"/>
+                                <rect x="92" y="16" width="12" height="12" rx="1.5" fill="#0B0B0C"/>
+                                <rect x="8" y="84" width="28" height="28" rx="3" fill="none" stroke="#0B0B0C" stroke-width="6"/>
+                                <rect x="16" y="92" width="12" height="12" rx="1.5" fill="#0B0B0C"/>
+                                <rect x="46" y="10" width="8" height="8" fill="#0B0B0C"/>
+                                <rect x="62" y="10" width="8" height="8" fill="#0B0B0C"/>
+                                <rect x="54" y="22" width="8" height="8" fill="#7A1414"/>
+                                <rect x="46" y="34" width="16" height="8" fill="#0B0B0C"/>
+                                <rect x="10" y="48" width="8" height="8" fill="#0B0B0C"/>
+                                <rect x="26" y="48" width="12" height="8" fill="#0B0B0C"/>
+                                <rect x="48" y="48" width="24" height="24" rx="3" fill="#7A1414"/>
+                                <circle cx="60" cy="60" r="5" fill="#FAF6EE"/>
+                                <rect x="82" y="46" width="10" height="10" fill="#0B0B0C"/>
+                                <rect x="100" y="48" width="12" height="8" fill="#0B0B0C"/>
+                                <rect x="84" y="64" width="8" height="14" fill="#0B0B0C"/>
+                                <rect x="100" y="64" width="10" height="10" fill="#B82B1D"/>
+                                <rect x="48" y="82" width="10" height="10" fill="#0B0B0C"/>
+                                <rect x="66" y="82" width="10" height="8" fill="#0B0B0C"/>
+                                <rect x="48" y="98" width="16" height="12" fill="#0B0B0C"/>
+                                <rect x="74" y="96" width="12" height="14" fill="#7A1414"/>
+                                <rect x="94" y="94" width="16" height="16" rx="2" fill="#0B0B0C"/>
+                            </svg>
+                        </div>
+
+                        <p id="qr-caption" class="text-sm font-medium text-carbon mb-1.5">امسح لعرض الأسعار والحجز</p>
+                        <p class="text-xs text-inkMuted font-light">بطاقة QR ثابتة — بدون رسوم شهرية</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-6"><div class="h-px bg-line w-full"></div></div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. Transparent Pricing Section                                        -->
+    <!-- ===================================================================== -->
+    <section id="pricing" class="spotlight-surface py-24 sm:py-32 px-6">
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="reveal text-center max-w-xl mx-auto mb-16">
+                <p class="text-xs font-medium text-crimson mb-3">أسعار واضحة</p>
+                <h2 class="text-3xl sm:text-4xl font-semibold text-carbon mb-3">
+                    الباقات والتكلفة
+                </h2>
+                <p class="text-sm text-inkMuted font-light">
+                    نطاق استرشادي لمرة واحدة مخصص للأعمال في سوريا (مع مرونة في آلية الدفع والتسوية) — السعر النهائي يُحدَّد بعد مراجعة التفاصيل.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+                <div class="reveal spotlight-surface rounded-2xl border border-line bg-white/60 p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-carbon mb-2">الباقة الأساسية</h3>
+                        <div class="flex items-baseline gap-1.5 mb-6 pb-6 border-b border-line">
+                            <span class="text-3xl font-bold text-carbon">35 – 60$</span>
+                            <span class="text-xs text-inkMuted">/ لمرة واحدة</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-inkMuted font-light mb-10">
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>صفحة عرض وخدمات متجاوبة مع الجوال</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>زر حجز مباشر عبر واتساب</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>رمز QR ثابت مجاني جاهز للطباعة</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button type="button" onclick="openInquiryDrawer('الباقة الأساسية')" class="w-full py-3 rounded-full border border-carbon/20 hover:border-crimson hover:text-crimson text-carbon text-sm font-medium transition-colors cursor-pointer">
+                        استفسار عن الأساسية
+                    </button>
+                </div>
+
+                <div class="reveal rounded-2xl border border-crimson bg-carbon text-ivory p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold text-ivory">باقة التنظيم المتكامل</h3>
+                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-crimson text-ivory">موصى بها</span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5 mb-6 pb-6 border-b border-ivory/15">
+                            <span class="text-3xl font-bold text-ivory">75 – 120$</span>
+                            <span class="text-xs text-ivory/60">/ لمرة واحدة</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-ivory/80 font-light mb-10">
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-terracotta shrink-0"></i>
+                                <span>كل ما في الباقة الأساسية</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-terracotta shrink-0"></i>
+                                <span>تنظيم واتساب الأعمال وكتالوج الخدمات</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-terracotta shrink-0"></i>
+                                <span>تهيئة وتوثيق موقعك على خرائط جوجل</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-terracotta shrink-0"></i>
+                                <span>تنسيق بطاقة QR جاهزة للطباعة</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button type="button" onclick="openInquiryDrawer('باقة التنظيم المتكامل')" class="w-full py-3 rounded-full bg-crimson hover:bg-ember text-ivory text-sm font-medium transition-colors cursor-pointer">
+                        استفسار عن التنظيم
+                    </button>
+                </div>
+
+                <div class="reveal spotlight-surface rounded-2xl border border-line bg-white/60 p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-carbon mb-2">باقة الإدارة الكاملة</h3>
+                        <div class="flex items-baseline gap-1.5 mb-6 pb-6 border-b border-line">
+                            <span class="text-3xl font-bold text-carbon">140 – 220$+</span>
+                            <span class="text-xs text-inkMuted">/ لمرة واحدة</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-inkMuted font-light mb-10">
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>كل ما في باقة التنظيم المتكامل</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>لوحة متابعة للمواعيد اليومية والموظفين</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>سجل مبسط للمبيعات والمصاريف اليومية</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i data-lucide="check" class="w-4 h-4 text-crimson shrink-0"></i>
+                                <span>تخصيص كامل حسب طبيعة مشروعك</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button type="button" onclick="openInquiryDrawer('باقة الإدارة الكاملة')" class="w-full py-3 rounded-full border border-carbon/20 hover:border-crimson hover:text-crimson text-carbon text-sm font-medium transition-colors cursor-pointer">
+                        استفسار عن الإدارة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-6"><div class="h-px bg-line w-full"></div></div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. Direct Contact Section                                             -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="py-24 sm:py-32 px-6">
+        <div class="reveal max-w-2xl mx-auto text-center">
+            <p class="text-xs font-medium text-crimson mb-3">تواصل مريح</p>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-carbon mb-4">
+                هل لديك سؤال قبل البدء؟
+            </h2>
+            <p class="text-sm text-inkMuted font-light mb-10">
+                بدون التزام أو نماذج معقدة — افتح نافذة الاستفسار واختر ما يناسب مشروعك.
+            </p>
+            <button type="button" onclick="openInquiryDrawer('باقة التنظيم المتكامل')" class="px-9 py-4 rounded-full bg-carbon hover:bg-crimson text-ivory text-sm font-medium transition-colors inline-flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>استفسار الآن</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. Clean Dark Footer                                                  -->
+    <!-- ===================================================================== -->
+    <footer class="bg-carbon text-ivory py-14 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-right">
+                <div class="font-calligraphy text-4xl font-bold text-ivory leading-none mb-2">نبراس</div>
+                <p class="text-xs text-ivory/55">نخدم جميع المحافظات في سوريا عن بُعد</p>
+            </div>
+
+            <nav class="flex items-center gap-8 text-xs sm:text-sm text-ivory/70">
+                <a href="#services" class="hover:text-ivory transition-colors">الخدمات</a>
+                <a href="#showcase" class="hover:text-ivory transition-colors">النماذج</a>
+                <a href="#pricing" class="hover:text-ivory transition-colors">الباقات</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- Floating / Sticky Accessible "استفسار" Pill -->
+    <div class="fixed bottom-5 left-5 z-40">
+        <button type="button" onclick="openInquiryDrawer()" class="px-5 py-3 rounded-full bg-crimson hover:bg-ember text-ivory text-xs sm:text-sm font-medium shadow-lg transition-colors inline-flex items-center gap-2 cursor-pointer">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>استفسار</span>
+        </button>
+    </div>
+
+    <script>
+        /* =====================================================================
+           WhatsApp number configured for Nibras (Syria international format)
+           ===================================================================== */
+        const NIBRAS_WHATSAPP = '963934045850';
+
+        let selectedService = 'نبراس الكامل';
+        let drawerBusinessType = 'صالون / عناية';
+        let drawerScaleAdd = 0;
+        let drawerScaleLabel = 'فرع واحد / فريق صغير';
+
+        const TEMPLATES = {
+            salon: {
+                title: 'صالون حلاقة',
+                hours: '10:00 ص — 9:00 م',
+                desc: 'واجهة بسيطة تعرض الخدمات والأسعار بوضوح، مع زر حجز يرسل تفاصيل الموعد مباشرة إلى واتساب.',
+                cta: 'احجز موعدك عبر واتساب',
+                caption: 'امسح لعرض الأسعار والحجز',
+                items: [
+                    { name: 'قصة وتصفيف', meta: '45 دقيقة', price: 'مرتب' },
+                    { name: 'عناية وتنظيف بشرة', meta: '30 دقيقة', price: 'مرتب' },
+                    { name: 'باقة مناسبات', meta: '60 دقيقة', price: 'مرتب' }
+                ]
+            },
+            cafe: {
+                title: 'مقهى مختص',
+                hours: '8:00 ص — 11:30 م',
+                desc: 'قائمة QR سريعة على الطاولات بدون أخطاء أو انتظار، مع روابط مباشرة للطلب أو الوصول.',
+                cta: 'تصفح القائمة واطلب',
+                caption: 'امسح لفتح القائمة الرقمية',
+                items: [
+                    { name: 'إسبريسو ومشروبات ساخنة', meta: 'قائمة يومية', price: 'QR ثابت' },
+                    { name: 'مشروبات باردة ومختصة', meta: 'تحديث فوري', price: 'QR ثابت' },
+                    { name: 'مخبوزات وحلويات', meta: 'حسب التوفر', price: 'QR ثابت' }
+                ]
+            },
+            clinic: {
+                title: 'عيادة طبية',
+                hours: '9:00 ص — 7:00 م',
+                desc: 'تنظيم طلبات المواعيد وساعات الدوام وموقع العيادة على الخريطة لتقليل الضغط على الاستقبال.',
+                cta: 'اطلب موعداً عبر واتساب',
+                caption: 'امسح لحجز موعد أو معرفة الموقع',
+                items: [
+                    { name: 'استشارة ومعاينة', meta: 'مواعيد منظمة', price: 'حجز مسبق' },
+                    { name: 'متابعة دورية', meta: 'تنبيه واضح', price: 'حجز مسبق' },
+                    { name: 'الموقع وساعات العمل', meta: 'خرائط جوجل', price: 'مباشر' }
+                ]
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (window.lucide) lucide.createIcons();
+                setTemplate('salon');
+                recalculateInquiryRange();
+                initSpotlightsAndTilt();
+                initScrollReveal();
+                initScrollProgress();
+            } catch (err) {
+                console.error('Nibras init error:', err);
+            }
+        });
+
+        function setTemplate(key) {
+            const tpl = TEMPLATES[key] || TEMPLATES.salon;
+            const brand = (document.getElementById('freePreviewInput')?.value || '').trim();
+
+            ['salon', 'cafe', 'clinic'].forEach(k => {
+                const btn = document.getElementById(`btn-${k}`);
+                if (!btn) return;
+                btn.className = k === key
+                    ? 'px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors bg-carbon text-ivory cursor-pointer'
+                    : 'px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors text-inkMuted hover:text-carbon cursor-pointer';
+            });
+
+            document.getElementById('tpl-title').textContent = brand ? `${tpl.title} — ${brand}` : tpl.title;
+            document.getElementById('tpl-hours').textContent = tpl.hours;
+            document.getElementById('tpl-desc').textContent = tpl.desc;
+            document.getElementById('tpl-cta-text').textContent = tpl.cta;
+            document.getElementById('qr-category').textContent = tpl.title;
+            document.getElementById('qr-brand-name').textContent = brand || 'نبراس';
+            document.getElementById('qr-caption').textContent = tpl.caption;
+
+            const list = document.getElementById('tpl-items');
+            if (list) {
+                list.innerHTML = tpl.items.map(item => `
+                    <div class="flex items-center justify-between py-3 px-4 rounded-xl bg-white/5 border border-ivory/10 text-xs sm:text-sm">
+                        <div>
+                            <span class="font-medium text-ivory block">${item.name}</span>
+                            <span class="text-ivory/50 text-[11px]">${item.meta}</span>
+                        </div>
+                        <span class="text-terracotta font-medium">${item.price}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function applyLiveBrandPreview(val) {
+            const activeBtn = document.querySelector('#showcase button[id^="btn-"].bg-carbon');
+            const currentKey = activeBtn ? activeBtn.id.replace('btn-', '') : 'salon';
+            setTemplate(currentKey);
+
+            const contactInput = document.getElementById('businessName');
+            const drawerInput = document.getElementById('drawerProjectName');
+            if (contactInput && document.activeElement !== contactInput) contactInput.value = val;
+            if (drawerInput && document.activeElement !== drawerInput) drawerInput.value = val;
+        }
+
+        function requestFreeSitePreview() {
+            const input = document.getElementById('freePreviewInput');
+            const name = (input?.value || '').trim();
+            if (!name) {
+                input?.focus();
+                return;
+            }
+            document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth' });
+            const msg = `مرحباً نبراس، أود رؤية معاينة مجانية أولية لمشروعي قبل الدفع:\n• اسم المشروع: ${name}\n• الموقع: سوريا`;
+            window.open(`https://wa.me/${NIBRAS_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function pickChip(btn, service) {
+            selectedService = service;
+            document.querySelectorAll('#serviceChips .chip').forEach(el => {
+                el.className = 'chip px-4 py-2 rounded-full border border-line text-xs sm:text-sm font-medium text-inkMuted hover:border-crimson hover:text-crimson transition-colors cursor-pointer';
+            });
+            btn.className = 'chip chip-active px-4 py-2 rounded-full border border-line text-xs sm:text-sm font-medium transition-colors cursor-pointer';
+        }
+
+        function openWhatsApp() {
+            const name = (document.getElementById('businessName')?.value || '').trim();
+            let msg = `مرحباً نبراس، أستفسر عن باقة (${selectedService}) في سوريا.`;
+            if (name) msg += `\n• اسم المشروع: ${name}`;
+            window.open(`https://wa.me/${NIBRAS_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openInquiryDrawer(tierName = null) {
+            if (tierName) selectedService = tierName;
+            const presetName = (document.getElementById('businessName')?.value || document.getElementById('freePreviewInput')?.value || '').trim();
+            const drawerName = document.getElementById('drawerProjectName');
+            if (drawerName && presetName && !drawerName.value) drawerName.value = presetName;
+
+            const featWhatsapp = document.getElementById('featWhatsappMaps');
+            const featDash = document.getElementById('featDashboard');
+            if (selectedService === 'الواجهة' || selectedService === 'الباقة الأساسية') {
+                if (featWhatsapp) featWhatsapp.checked = false;
+                if (featDash) featDash.checked = false;
+            } else if (selectedService === 'النظام' || selectedService === 'باقة الإدارة الكاملة') {
+                if (featWhatsapp) featWhatsapp.checked = true;
+                if (featDash) featDash.checked = true;
+            } else {
+                if (featWhatsapp) featWhatsapp.checked = true;
+                if (featDash) featDash.checked = false;
+            }
+
+            recalculateInquiryRange();
+            const drawer = document.getElementById('inquiryDrawer');
+            drawer?.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeInquiryDrawer() {
+            document.getElementById('inquiryDrawer')?.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === 'inquiryDrawer') closeInquiryDrawer();
+        }
+
+        function setDrawerBusinessType(btn) {
+            drawerBusinessType = btn.dataset.value;
+            document.querySelectorAll('.drawer-type-btn').forEach(b => {
+                b.className = 'drawer-type-btn px-3.5 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium text-right cursor-pointer';
+            });
+            btn.className = 'drawer-type-btn px-3.5 py-2.5 rounded-xl border border-crimson bg-crimson text-ivory text-xs font-medium text-right cursor-pointer';
+        }
+
+        function setDrawerScale(btn) {
+            drawerScaleAdd = Number(btn.dataset.add || 0);
+            drawerScaleLabel = btn.dataset.label || '';
+            document.querySelectorAll('.drawer-scale-btn').forEach(b => {
+                b.className = 'drawer-scale-btn px-3 py-2.5 rounded-xl border border-line bg-white/60 text-carbon text-xs font-medium cursor-pointer';
+            });
+            btn.className = 'drawer-scale-btn px-3 py-2.5 rounded-xl border border-crimson bg-carbon text-ivory text-xs font-medium cursor-pointer';
+            recalculateInquiryRange();
+        }
+
+        function recalculateInquiryRange() {
+            const hasWhatsapp = !!document.getElementById('featWhatsappMaps')?.checked;
+            const hasDash = !!document.getElementById('featDashboard')?.checked;
+
+            let min = 35;
+            let max = 60;
+            let tier = 'الواجهة';
+
+            if (hasDash) {
+                min = 140;
+                max = 220;
+                tier = 'النظام';
+            } else if (hasWhatsapp) {
+                min = 75;
+                max = 120;
+                tier = 'نبراس الكامل';
+            }
+
+            min += drawerScaleAdd;
+            max += drawerScaleAdd;
+
+            const suffix = hasDash || drawerScaleAdd >= 140 ? '+' : '';
+            const labelEl = document.getElementById('drawerTierLabel');
+            const rangeEl = document.getElementById('drawerRangeValue');
+            if (labelEl) labelEl.textContent = `${tier} — ${drawerScaleLabel}`;
+            if (rangeEl) rangeEl.textContent = `${min} – ${max}$${suffix}`;
+            selectedService = tier;
+        }
+
+        function sendDrawerToWhatsApp() {
+            const project = (document.getElementById('drawerProjectName')?.value || '').trim();
+            const notes = (document.getElementById('drawerNotes')?.value || '').trim();
+            const tier = document.getElementById('drawerTierLabel')?.textContent || selectedService;
+            const range = document.getElementById('drawerRangeValue')?.textContent || '75 – 120$';
+
+            let msg = `مرحباً نبراس، أرسل تفاصيل استفساري (سوريا):\n`;
+            if (project) msg += `• المشروع: ${project}\n`;
+            msg += `• نوع النشاط: ${drawerBusinessType}\n`;
+            msg += `• الباقة والنطاق الاسترشادي: ${tier} (${range})\n`;
+            if (notes) msg += `• ملاحظات: ${notes}`;
+
+            window.open(`https://wa.me/${NIBRAS_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            closeInquiryDrawer();
+        }
+
+        function initSpotlightsAndTilt() {
+            document.querySelectorAll('.spotlight-surface').forEach(el => {
+                el.addEventListener('mousemove', e => {
+                    const rect = el.getBoundingClientRect();
+                    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                });
+            });
+
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width;
+                    const y = (e.clientY - rect.top) / rect.height;
+                    const rotX = (0.5 - y) * 6;
+                    const rotY = (x - 0.5) * 6;
+                    card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+                    card.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+                    card.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+                });
+            });
+        }
+
+        function initScrollReveal() {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        function initScrollProgress() {
+            const bar = document.createElement('div');
+            bar.className = 'scroll-hairline';
+            bar.innerHTML = '<div class="scroll-hairline-fill" id="scrollFill"></div>';
+            document.body.appendChild(bar);
+
+            window.addEventListener('scroll', () => {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+                const fill = document.getElementById('scrollFill');
+                if (fill) fill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            }, { passive: true });
+        }
+    </script>
+</body>
+</html>
